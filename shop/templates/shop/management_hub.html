@@ -1,0 +1,561 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Choto Bazeer | Management Hub & Owner Portal{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-10 space-y-10 font-sans">
+    
+    <!-- Header Title Bar -->
+    <div class="bg-gray-950 text-white rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 bg-radial-[circle_at_100%_0%] from-amber-600/20 via-transparent to-transparent pointer-events-none"></div>
+        <div class="space-y-2 relative z-10">
+            <div class="inline-flex items-center space-x-2 bg-amber-500/20 border border-amber-500/30 px-3 py-1 rounded-full text-amber-400 font-mono text-[10px] font-extrabold uppercase tracking-widest">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span>Owner & Staff Management Hub</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Admin Catalog & Fulfillment Center</h1>
+            <p class="text-gray-400 text-xs max-w-lg">
+                Manage inventory, set promotional discounts, create or edit products, and track guest orders in real time.
+            </p>
+        </div>
+
+        <div class="flex items-center space-x-3 relative z-10 shrink-0">
+            <button onclick="document.getElementById('add-product-modal').classList.remove('hidden')"
+                    class="bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold px-4 py-2.5 rounded-2xl text-xs flex items-center space-x-2 transition-all cursor-pointer shadow-lg">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add New Product</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- STATS OVERVIEW CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        <!-- Sales Card -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs space-y-1">
+            <span class="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-wider block">TOTAL REVENUE</span>
+            <p class="text-2xl font-extrabold text-gray-950 font-mono">৳{{ stats.total_sales|default:"0" }}</p>
+            <span class="text-[10px] text-emerald-600 font-medium">✓ Paid Orders</span>
+        </div>
+
+        <!-- Total Orders Card -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs space-y-1">
+            <span class="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-wider block">TOTAL ORDERS</span>
+            <p class="text-2xl font-extrabold text-gray-950 font-mono">{{ stats.total_orders }}</p>
+            <span class="text-[10px] text-gray-500 font-medium">Avg Order: ৳{{ stats.avg_order_value }}</span>
+        </div>
+
+        <!-- Total Registered Customers Card -->
+        <div class="bg-white p-5 rounded-2xl border border-amber-200/80 bg-amber-50/20 shadow-xs space-y-1">
+            <span class="text-[10px] font-mono font-bold text-amber-800 uppercase tracking-wider block">REGISTERED CX</span>
+            <p class="text-2xl font-extrabold text-amber-900 font-mono">{{ stats.total_customers|default:"0" }}</p>
+            <span class="text-[10px] text-amber-700 font-medium">Active Member Accounts</span>
+        </div>
+
+        <!-- Pending Orders Card -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs space-y-1">
+            <span class="text-[10px] font-mono font-bold text-amber-700 uppercase tracking-wider block">PENDING / PROC</span>
+            <p class="text-2xl font-extrabold text-amber-800 font-mono">{{ stats.pending_orders }}</p>
+            <span class="text-[10px] text-amber-700 font-medium animate-pulse">Action Required</span>
+        </div>
+
+        <!-- Completed Orders Card -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs space-y-1">
+            <span class="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-wider block">DELIVERED</span>
+            <p class="text-2xl font-extrabold text-emerald-700 font-mono">{{ stats.completed_orders }}</p>
+            <span class="text-[10px] text-emerald-600 font-medium">Fulfilled</span>
+        </div>
+
+        <!-- Low Stock Alert Card -->
+        <div class="bg-white p-5 rounded-2xl border border-rose-200/80 bg-rose-50/20 shadow-xs space-y-1">
+            <span class="text-[10px] font-mono font-bold text-rose-700 uppercase tracking-wider block">LOW STOCK ALERTS</span>
+            <p class="text-2xl font-extrabold text-rose-800 font-mono">{{ stats.low_stock_count }}</p>
+            <span class="text-[10px] text-rose-600 font-medium">≤ 5 units remaining</span>
+        </div>
+    </div>
+
+    <!-- ORDER ANALYTICS & TOP SELLING PRODUCTS -->
+    <div class="bg-slate-900 text-white rounded-3xl p-6 shadow-2xl border border-slate-800 ring-1 ring-amber-500/20 space-y-6">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-amber-500/20 text-amber-400 rounded-xl">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-extrabold text-lg text-slate-100 tracking-tight">Order Analytics & Top Selling Products</h2>
+                    <p class="text-xs text-slate-400 font-mono">Real-time performance metrics derived from order items</p>
+                </div>
+            </div>
+            <span class="text-[11px] font-mono bg-slate-800 text-amber-400 border border-slate-700 px-3 py-1 rounded-full font-bold">
+                Live Data Analytics
+            </span>
+        </div>
+
+        {% if top_selling %}
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Top Products Ranking Table -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider">Top Performing Items</h3>
+                    <div class="space-y-2.5">
+                        {% for item in top_selling %}
+                            <div class="bg-slate-800/80 border border-slate-700/60 p-3 rounded-2xl flex items-center justify-between gap-3">
+                                <div class="flex items-center space-x-3 min-w-0">
+                                    <span class="font-mono text-xs font-black text-amber-400 bg-slate-900 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border border-slate-700">#{{ forloop.counter }}</span>
+                                    <img src="{{ item.product__image }}" alt="{{ item.product__name }}" class="w-10 h-10 object-cover rounded-xl border border-slate-700 shrink-0">
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs font-bold text-slate-100 truncate">{{ item.product__name }}</h4>
+                                        <span class="text-[10px] text-slate-400 font-mono">{{ item.product__category }}</span>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-xs font-extrabold font-mono text-amber-400 block">{{ item.total_qty }} Sold</span>
+                                    <span class="text-[10px] font-mono text-slate-400">৳{{ item.total_revenue }} Sales</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Sales Distribution Visual Bars -->
+                <div class="space-y-3 flex flex-col justify-between">
+                    <h3 class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider">Stock Health & Performance Breakdown</h3>
+                    <div class="bg-slate-800/80 border border-slate-700/60 p-4 rounded-2xl space-y-4">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-slate-300">Average Order Value (AOV)</span>
+                                <span class="text-amber-400 font-bold">৳{{ stats.avg_order_value }}</span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-2">
+                                <div class="bg-amber-500 h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-slate-300">Fulfillment Completion Rate</span>
+                                <span class="text-emerald-400 font-bold">
+                                    {% if stats.total_orders > 0 %}{% widthratio stats.completed_orders stats.total_orders 100 %}%{% else %}100%{% endif %}
+                                </span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-2">
+                                <div class="bg-emerald-500 h-2 rounded-full" style="width: {% if stats.total_orders > 0 %}{% widthratio stats.completed_orders stats.total_orders 100 %}{% else %}100{% endif %}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-700 flex items-center justify-between text-xs font-mono text-slate-400">
+                            <span>Inventory Alert Threshold: ≤ 5</span>
+                            <span class="text-rose-400 font-bold">{{ stats.low_stock_count }} Needs Restock</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="p-6 bg-slate-800/50 rounded-2xl text-center text-slate-400 text-xs font-mono">
+                No order item analytics recorded yet. Once customers place orders, top product performance statistics will render here.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- CUSTOMER SUPPORT ENQUIRIES & CHAT TICKETS -->
+    <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-xs space-y-6">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-slate-900 text-amber-400 rounded-xl">
+                    <i data-lucide="message-square" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-extrabold text-slate-950 text-lg tracking-tight">Customer Support Enquiries</h2>
+                    <p class="text-xs text-gray-400 font-mono font-medium">Incoming support messages sent via floating chat widget</p>
+                </div>
+            </div>
+            <span class="bg-amber-100 text-amber-800 font-mono text-xs font-bold px-3 py-1 rounded-full">
+                {{ stats.open_support_count|default:"0" }} Open Tickets
+            </span>
+        </div>
+
+        {% if support_queries %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-100 text-[11px] font-mono text-gray-400 uppercase tracking-wider">
+                            <th class="py-3 px-4 font-bold">Customer Name</th>
+                            <th class="py-3 px-4 font-bold">Contact Info</th>
+                            <th class="py-3 px-4 font-bold">Query Message</th>
+                            <th class="py-3 px-4 font-bold">Date Received</th>
+                            <th class="py-3 px-4 font-bold">Status</th>
+                            <th class="py-3 px-4 font-bold text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50 text-xs">
+                        {% for q in support_queries %}
+                            <tr class="hover:bg-slate-50/50 transition-all">
+                                <td class="py-4 px-4 font-bold text-slate-950">{{ q.name }}</td>
+                                <td class="py-4 px-4 font-mono text-slate-700">{{ q.email_or_phone }}</td>
+                                <td class="py-4 px-4 text-slate-600 max-w-xs leading-relaxed">{{ q.message }}</td>
+                                <td class="py-4 px-4 font-mono text-gray-400 text-[11px]">{{ q.created_at|date:"M d, Y H:i" }}</td>
+                                <td class="py-4 px-4">
+                                    <span id="support-query-badge-{{ q.id }}" class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider
+                                        {% if q.status == 'resolved' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                        {{ q.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-4 text-right">
+                                    <button onclick="toggleSupportQueryStatus({{ q.id }})" class="bg-slate-900 hover:bg-black text-amber-400 font-bold px-3 py-1.5 rounded-xl text-[11px] transition-all cursor-pointer">
+                                        Toggle Status
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-8 text-center text-gray-400 text-xs italic bg-gray-50 rounded-2xl">
+                No customer support messages recorded yet. Messages submitted via the floating chat widget will appear here for staff review.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- REGISTERED CUSTOMERS DIRECTORY (CX LIST) -->
+    <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-xs space-y-6">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-amber-500/20 text-amber-700 rounded-xl">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 class="font-extrabold text-slate-950 text-lg tracking-tight">Registered Customer Directory (CX)</h2>
+                    <p class="text-xs text-gray-400 font-mono font-medium">All customer accounts registered on AuraMarket</p>
+                </div>
+            </div>
+            <span class="bg-amber-100 text-amber-900 font-mono text-xs font-bold px-3 py-1 rounded-full">
+                {{ customers|length|default:"0" }} Active Accounts
+            </span>
+        </div>
+
+        {% if customers %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-100 text-[11px] font-mono text-gray-400 uppercase tracking-wider">
+                            <th class="py-3 px-4 font-bold">Customer Name</th>
+                            <th class="py-3 px-4 font-bold">Username</th>
+                            <th class="py-3 px-4 font-bold">Email Address</th>
+                            <th class="py-3 px-4 font-bold">Date Joined</th>
+                            <th class="py-3 px-4 font-bold text-center">Total Orders</th>
+                            <th class="py-3 px-4 font-bold text-right">Total Spent</th>
+                            <th class="py-3 px-4 font-bold text-center">Account Role</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50 text-xs">
+                        {% for c in customers %}
+                            <tr class="hover:bg-amber-50/30 transition-all">
+                                <td class="py-4 px-4 font-bold text-slate-950 flex items-center space-x-2">
+                                    <div class="w-7 h-7 rounded-full bg-slate-900 text-amber-400 font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                                        {{ c.username|slice:":1"|upper }}
+                                    </div>
+                                    <span>{% if c.get_full_name %}{{ c.get_full_name }}{% else %}{{ c.username }}{% endif %}</span>
+                                </td>
+                                <td class="py-4 px-4 font-mono text-slate-600">@{{ c.username }}</td>
+                                <td class="py-4 px-4 font-mono text-slate-700">{{ c.email|default:"N/A" }}</td>
+                                <td class="py-4 px-4 font-mono text-gray-400 text-[11px]">{{ c.date_joined|date:"M d, Y" }}</td>
+                                <td class="py-4 px-4 font-mono font-bold text-center text-slate-900">{{ c.order_count|default:"0" }}</td>
+                                <td class="py-4 px-4 font-mono font-extrabold text-right text-amber-700">৳{{ c.total_spent|default:"0" }}</td>
+                                <td class="py-4 px-4 text-center">
+                                    {% if c.is_staff %}
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-purple-100 text-purple-800">
+                                            Admin / Staff
+                                        </span>
+                                    {% else %}
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                                            Registered CX
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-8 text-center text-gray-400 text-xs italic bg-gray-50 rounded-2xl">
+                No customer accounts registered yet. Customers can register using the CX Login / Register button in the top navigation bar.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- MAIN DASHBOARD CONTENT (2 COLUMNS: PRODUCTS CRUD & GUEST ORDERS) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- COLUMN 1: PRODUCT INVENTORY MANAGEMENT (CRUD) -->
+        <div class="lg:col-span-7 space-y-6">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div class="flex items-center space-x-2">
+                    <h2 class="font-extrabold text-gray-950 text-lg tracking-tight">Product Catalog & CRUD Operations</h2>
+                    <span class="bg-gray-100 text-gray-700 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        {{ products|length }} Items
+                    </span>
+                </div>
+                <button onclick="document.getElementById('add-product-modal').classList.remove('hidden')"
+                        class="bg-black hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center space-x-1 transition-all cursor-pointer">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>Add Item</span>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                {% for product in products %}
+                    <div class="bg-white border border-gray-100 rounded-2xl p-4 flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 items-start sm:items-center justify-between shadow-xs hover:border-amber-200 transition-all relative overflow-hidden" id="admin-product-card-{{ product.id }}">
+                        
+                        <div class="flex items-center space-x-3 min-w-0 flex-1">
+                            <img src="{{ product.image }}" alt="{{ product.name }}" class="w-16 h-16 object-cover rounded-xl border border-gray-100 shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center space-x-2">
+                                    <h3 class="font-bold text-gray-950 text-xs truncate">{{ product.name }}</h3>
+                                    <span class="text-[9px] bg-gray-100 text-gray-700 font-mono px-1.5 py-0.2 rounded font-semibold">{{ product.category }}</span>
+                                    {% if product.product_type %}
+                                        <span class="text-[9px] bg-amber-50 text-amber-800 font-mono px-1.5 py-0.2 rounded font-bold">{{ product.product_type }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-baseline space-x-2 mt-1">
+                                    <span class="text-xs font-bold font-mono text-gray-900">৳{{ product.effective_price }}</span>
+                                    {% if product.discount_price > 0 and product.discount_price < product.price %}
+                                        <span class="text-[10px] text-gray-400 line-through font-mono">৳{{ product.price }}</span>
+                                        <span class="text-[9px] text-rose-600 font-bold font-mono">-{{ product.discount_percentage }}%</span>
+                                    {% endif %}
+                                </div>
+                                <span class="text-[10px] font-mono block mt-0.5 {% if product.stock <= 5 %}text-amber-700 font-bold{% else %}text-gray-400{% endif %}">
+                                    Stock: {{ product.stock }} units
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex items-center space-x-2 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-gray-100 w-full sm:w-auto justify-end">
+                            <button onclick="openEditProductModal({{ product.id }}, '{{ product.name|escapejs }}', '{{ product.description|escapejs }}', '{{ product.category|escapejs }}', '{{ product.product_type|escapejs }}', {{ product.price }}, {{ product.discount_price }}, '{{ product.image|escapejs }}', {{ product.stock }})"
+                                    class="p-2 bg-gray-100 hover:bg-black hover:text-white text-gray-700 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-1" title="Edit Product">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span class="text-[11px]">Edit</span>
+                            </button>
+                            
+                            <button onclick="deleteProduct({{ product.id }}, '{{ product.name|escapejs }}')"
+                                    class="p-2 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-1" title="Delete Product">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span class="text-[11px]">Delete</span>
+                            </button>
+                        </div>
+
+                    </div>
+                {% empty %}
+                    <div class="py-12 bg-white rounded-2xl border border-gray-100 text-center text-gray-500 text-xs">
+                        No products available. Click "Add New Product" to start.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- COLUMN 2: GUEST ORDERS FULFILLMENT & TRACKING STATUS -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div class="flex items-center space-x-2">
+                    <h2 class="font-extrabold text-gray-950 text-lg tracking-tight">Guest Orders & Fulfillment</h2>
+                    <span class="bg-amber-100 text-amber-800 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        {{ orders|length }} Orders
+                    </span>
+                </div>
+            </div>
+
+            <!-- Search & Filter Orders Bar -->
+            <form method="GET" action="{% url 'management_hub' %}" class="flex gap-2">
+                {% if language %}<input type="hidden" name="lang" value="{{ language }}">{% endif %}
+                <input type="text" name="order_q" value="{{ order_query|default:'' }}" placeholder="Search ID, Name or Phone..." class="flex-1 px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-black">
+                <select name="order_status" onchange="this.form.submit()" class="px-2.5 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-black cursor-pointer">
+                    <option value="all">All Statuses</option>
+                    <option value="pending" {% if order_status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="processing" {% if order_status_filter == 'processing' %}selected{% endif %}>Processing</option>
+                    <option value="shipped" {% if order_status_filter == 'shipped' %}selected{% endif %}>Shipped</option>
+                    <option value="delivered" {% if order_status_filter == 'delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="cancelled" {% if order_status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit" class="bg-black text-white px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">Search</button>
+            </form>
+
+            <div class="space-y-4 max-h-[750px] overflow-y-auto pr-1">
+                {% for order in orders %}
+                    <div class="bg-white border border-gray-100 rounded-2xl p-4 space-y-3 shadow-xs">
+                        <div class="flex items-center justify-between border-b border-gray-50 pb-2">
+                            <div>
+                                <span class="font-mono font-extrabold text-xs text-gray-950 block">{{ order.tracking_number }}</span>
+                                <span class="text-[10px] font-mono text-gray-400">{{ order.created_at|date:"M d, Y - h:i A" }}</span>
+                            </div>
+                            <span class="font-mono font-extrabold text-sm text-amber-700">৳{{ order.total_amount }}</span>
+                        </div>
+
+                        <div class="text-xs space-y-1">
+                            <p class="font-bold text-gray-900">{{ order.guest_name }} <span class="font-normal text-gray-500 font-mono">({{ order.phone_number }})</span></p>
+                            <p class="text-gray-500 font-mono text-[11px] truncate">Email: {{ order.guest_email }}</p>
+                            <p class="text-gray-600 text-[11px] line-clamp-1">Address: {{ order.shipping_address }}</p>
+                            <p class="text-[10px] font-mono text-gray-500">Payment: {{ order.payment_method|upper }} ({{ order.payment_status|upper }})</p>
+                        </div>
+
+                        <!-- Interactive Status Dropdown -->
+                        <div class="pt-2 border-t border-gray-50 flex items-center justify-between gap-2">
+                            <label class="text-[10px] font-mono text-gray-400 uppercase font-bold">Fulfillment Status:</label>
+                            <select onchange="updateOrderStatus({{ order.id }}, this.value)"
+                                    class="text-xs font-mono font-bold rounded-lg px-2.5 py-1.5 border focus:outline-none cursor-pointer
+                                    {% if order.status == 'delivered' %}bg-emerald-50 text-emerald-800 border-emerald-300
+                                    {% elif order.status == 'shipped' %}bg-blue-50 text-blue-800 border-blue-300
+                                    {% elif order.status == 'processing' %}bg-amber-50 text-amber-800 border-amber-300
+                                    {% elif order.status == 'cancelled' %}bg-red-50 text-red-800 border-red-300
+                                    {% else %}bg-gray-50 text-gray-800 border-gray-300{% endif %}">
+                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
+                                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="py-12 bg-white rounded-2xl border border-gray-100 text-center text-gray-500 text-xs">
+                        No orders matching criteria.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD PRODUCT MODAL -->
+<div id="add-product-modal" class="fixed inset-0 z-50 overflow-y-auto font-sans hidden">
+    <div onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 z-10 space-y-5">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <h3 class="font-extrabold text-gray-900 text-base">Add New Product to Catalog</h3>
+                <button onclick="document.getElementById('add-product-modal').classList.add('hidden')" class="p-1 text-gray-400 hover:text-gray-900">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddProductSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Product Title / Name *</label>
+                    <input type="text" id="add-p-name" required placeholder="e.g. Vintage Leather Watch" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Category *</label>
+                        <input type="text" id="add-p-category" required list="category-options" placeholder="e.g. Apparel, Luxury" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                        <datalist id="category-options">
+                            {% for c in categories %}
+                                <option value="{{ c }}"></option>
+                            {% endfor %}
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Product Type</label>
+                        <input type="text" id="add-p-type" placeholder="e.g. Standard, Premium" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Regular Price (৳) *</label>
+                        <input type="number" id="add-p-price" required placeholder="12000" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Discount Price (৳)</label>
+                        <input type="number" id="add-p-discount-price" placeholder="0 if none" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Stock Units *</label>
+                        <input type="number" id="add-p-stock" required value="10" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Image URL *</label>
+                    <input type="url" id="add-p-image" required placeholder="https://images.unsplash.com/..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                </div>
+
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Description *</label>
+                    <textarea id="add-p-desc" required rows="3" placeholder="Detailed product description..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black"></textarea>
+                </div>
+
+                <button type="submit" id="add-p-submit-btn" class="w-full bg-black hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-xs">
+                    Save & Create Product
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT PRODUCT MODAL -->
+<div id="edit-product-modal" class="fixed inset-0 z-50 overflow-y-auto font-sans hidden">
+    <div onclick="document.getElementById('edit-product-modal').classList.add('hidden')" class="fixed inset-0 bg-black/60 backdrop-blur-xs"></div>
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 z-10 space-y-5">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <h3 class="font-extrabold text-gray-900 text-base">Edit Product Details</h3>
+                <button onclick="document.getElementById('edit-product-modal').classList.add('hidden')" class="p-1 text-gray-400 hover:text-gray-900">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleEditProductSubmit(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="edit-p-id">
+                
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Product Title / Name *</label>
+                    <input type="text" id="edit-p-name" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Category *</label>
+                        <input type="text" id="edit-p-category" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Product Type</label>
+                        <input type="text" id="edit-p-type" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Regular Price (৳) *</label>
+                        <input type="number" id="edit-p-price" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Discount Price (৳)</label>
+                        <input type="number" id="edit-p-discount-price" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                    <div>
+                        <label class="font-semibold text-gray-700 block mb-1">Stock Units *</label>
+                        <input type="number" id="edit-p-stock" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Image URL *</label>
+                    <input type="url" id="edit-p-image" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+                </div>
+
+                <div>
+                    <label class="font-semibold text-gray-700 block mb-1">Description *</label>
+                    <textarea id="edit-p-desc" required rows="3" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black"></textarea>
+                </div>
+
+                <button type="submit" id="edit-p-submit-btn" class="w-full bg-black hover:bg-amber-700 text-white font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-xs">
+                    Update Product
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

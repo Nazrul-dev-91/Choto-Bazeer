@@ -1,0 +1,295 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Choto Bazeer | E-Commerce Catalog & Deals{% endblock %}
+
+{% block content %}
+<div class="space-y-8 pb-16">
+    
+    <!-- Hero Banner Area -->
+    <div class="bg-black text-white relative overflow-hidden py-14 px-6 md:px-12 text-center rounded-3xl mx-4 md:mx-6 shadow-xl border border-gray-900">
+        <!-- Radial glow effect -->
+        <div class="absolute inset-0 bg-radial-[circle_at_50%_50%] from-amber-700/20 via-transparent to-transparent pointer-events-none"></div>
+        
+        <div class="max-w-3xl mx-auto space-y-5 relative z-10">
+            <div class="inline-flex items-center space-x-2 bg-amber-500/10 border border-amber-500/20 px-3.5 py-1.5 rounded-full text-amber-400 font-mono text-[10px] font-extrabold uppercase tracking-widest leading-none">
+                <i data-lucide="flame" class="w-4 h-4 animate-pulse"></i>
+                <span>
+                    {% if language == 'bn' %}চলমান বিশেষ প্রাইস ড্রপ ও ডিলসমূহ{% else %}Active Peak Deals & Price Drops Online{% endif %}
+                </span>
+            </div>
+            
+            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight font-sans leading-tight">
+                {% if language == 'bn' %}
+                    প্রিমিয়াম কালেকশন। <span class="text-amber-500">তাত্ক্ষণিক ডেলিভারি।</span>
+                {% else %}
+                    Premium Curation. <span class="text-amber-500">Instant Delivery.</span>
+                {% endif %}
+            </h1>
+
+            <p class="text-gray-400 text-xs md:text-sm max-w-lg mx-auto leading-relaxed">
+                {% if language == 'bn' %}
+                    অ্যাকাউন্ট ছাড়াই সরাসরি অর্ডার করুন। লাইভ ট্র্যাকিং ও দ্রুত ডেলিভারির সাথে কেনাকাটা উপভোগ করুন!
+                {% else %}
+                    Order instantly as guest with full-text search, multi-field filters, live tracking ID, and bKash/Nagad/CoD checkout!
+                {% endif %}
+            </p>
+
+            <div class="flex flex-wrap gap-3 text-xs font-mono text-gray-400 justify-center">
+                <span class="flex items-center space-x-1 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>{% if language == 'bn' %}সুরক্ষিত গেস্ট আউট{% else %}Guest Checkout{% endif %}</span>
+                </span>
+                <span class="flex items-center space-x-1 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
+                    <i data-lucide="truck" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>{% if language == 'bn' %}লাইভ অর্ডার ট্র্যাকিং{% else %}Live Order Tracking{% endif %}</span>
+                </span>
+                <span class="flex items-center space-x-1 bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>{% if language == 'bn' %}ইনস্ট্যান্ট স্টক চেক{% else %}Atomic Row Locks{% endif %}</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADVANCED CATEGORY, SEARCH & SORT CONTROL PANEL -->
+    <div class="max-w-7xl mx-auto px-6 space-y-4">
+        
+        <!-- Category Filter Chips -->
+        <div class="bg-white p-3.5 rounded-2xl border border-gray-100 shadow-xs flex items-center space-x-2 overflow-x-auto">
+            <span class="text-[11px] font-mono font-bold text-gray-400 uppercase tracking-wider shrink-0 px-1">
+                {% if language == 'bn' %}ক্যাটাগরি:{% else %}Category:{% endif %}
+            </span>
+            
+            <a href="{% url 'catalog' %}?category=All{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_type != 'All' %}&type={{ selected_type }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if language %}&lang={{ language }}{% endif %}"
+               class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if selected_category == 'All' %}bg-black text-white shadow-xs{% else %}bg-gray-100 text-gray-600 hover:bg-gray-200{% endif %}">
+               {% if language == 'bn' %}সকল পণ্য{% else %}All Products{% endif %}
+            </a>
+
+            <!-- Low Stock Deals Filter -->
+            <a href="{% url 'catalog' %}?category=low_stock{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_type != 'All' %}&type={{ selected_type }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if language %}&lang={{ language }}{% endif %}"
+               class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center space-x-1 {% if selected_category == 'low_stock' %}bg-amber-600 text-white shadow-xs{% else %}bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/60{% endif %}">
+               <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+               <span>{% if language == 'bn' %}🔥 লিমিটেড স্টক অফার{% else %}🔥 Low Stock Deals{% endif %}</span>
+            </a>
+
+            {% for cat in categories %}
+                <a href="{% url 'catalog' %}?category={{ cat }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_type != 'All' %}&type={{ selected_type }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}{% if language %}&lang={{ language }}{% endif %}"
+                   class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if selected_category == cat %}bg-black text-white shadow-xs{% else %}bg-gray-100 text-gray-600 hover:bg-gray-200{% endif %}">
+                   {{ cat }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- SLEEK SLATE & MINIMAL GOLD SEARCH BAR & SORT DROPDOWN -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl md:rounded-3xl p-4 md:p-5 shadow-2xl relative overflow-hidden ring-1 ring-amber-500/20">
+            <!-- Ambient Subtle Glow -->
+            <div class="absolute -right-12 -top-12 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <form method="GET" action="{% url 'catalog' %}" class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3.5">
+                {% if language %}<input type="hidden" name="lang" value="{{ language }}">{% endif %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                {% if selected_type != 'All' %}<input type="hidden" name="type" value="{{ selected_type }}">{% endif %}
+
+                <!-- PROMINENT SEARCH INPUT FIELD -->
+                <div class="relative flex-1 w-full">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-400">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </div>
+                    <input type="text"
+                           name="q"
+                           value="{{ search_query|default:'' }}"
+                           placeholder="{% if language == 'bn' %}পণ্য খুঁজুন...{% else %}Search products...{% endif %}"
+                           class="w-full pl-10 pr-24 py-3 bg-slate-800/90 border border-slate-700/80 focus:border-amber-400/90 focus:ring-2 focus:ring-amber-400/20 text-xs md:text-sm text-slate-100 placeholder-slate-400 rounded-xl md:rounded-2xl transition-all focus:outline-none font-sans">
+                    
+                    <button type="submit" class="absolute right-1.5 top-1.5 bottom-1.5 px-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-xs rounded-lg md:rounded-xl transition-all flex items-center space-x-1 shadow-md cursor-pointer shrink-0">
+                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                        <span>{% if language == 'bn' %}খুঁজুন{% else %}Search{% endif %}</span>
+                    </button>
+                </div>
+
+                <!-- SORT DROPDOWN -->
+                <div class="relative w-full sm:w-auto sm:min-w-[230px] shrink-0">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-400 z-10">
+                        <i data-lucide="arrow-down-up" class="w-4 h-4"></i>
+                    </div>
+                    <select name="sort" onchange="this.form.submit()"
+                            class="w-full pl-10 pr-8 py-3 bg-slate-800/90 border border-slate-700/80 focus:border-amber-400/90 focus:ring-2 focus:ring-amber-400/20 text-xs md:text-sm font-semibold text-slate-100 rounded-xl md:rounded-2xl transition-all cursor-pointer focus:outline-none appearance-none">
+                        <option value="default" class="bg-slate-900 text-slate-100" {% if selected_sort == 'default' or not selected_sort or selected_sort == 'newest' %}selected{% endif %}>
+                            {% if language == 'bn' %}সর্টিং করুন (ডিফল্ট){% else %}Sort (Default){% endif %}
+                        </option>
+                        <option value="price_asc" class="bg-slate-900 text-slate-100" {% if selected_sort == 'price_asc' %}selected{% endif %}>
+                            {% if language == 'bn' %}মূল্য: কম থেকে বেশি{% else %}Price: Low to High{% endif %}
+                        </option>
+                        <option value="price_desc" class="bg-slate-900 text-slate-100" {% if selected_sort == 'price_desc' %}selected{% endif %}>
+                            {% if language == 'bn' %}মূল্য: বেশি থেকে কম{% else %}Price: High to Low{% endif %}
+                        </option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Active Filter Indicator Pills -->
+        {% if search_query or selected_category != 'All' or selected_type != 'All' or selected_sort != 'default' and selected_sort != 'newest' %}
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono pt-1">
+                <span class="text-gray-400 font-bold uppercase text-[10px]">Active Filters:</span>
+                
+                {% if search_query %}
+                    <span class="bg-amber-500/10 text-amber-800 border border-amber-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 font-semibold">
+                        Search: "{{ search_query }}"
+                    </span>
+                {% endif %}
+
+                {% if selected_category != 'All' %}
+                    <span class="bg-amber-500/10 text-amber-800 border border-amber-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 font-semibold">
+                        Category: {{ selected_category }}
+                    </span>
+                {% endif %}
+
+                {% if selected_type != 'All' %}
+                    <span class="bg-amber-500/10 text-amber-800 border border-amber-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 font-semibold">
+                        Type: {{ selected_type }}
+                    </span>
+                {% endif %}
+
+                {% if selected_sort != 'default' and selected_sort != 'newest' %}
+                    <span class="bg-amber-500/10 text-amber-800 border border-amber-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 font-semibold">
+                        Sort: {{ selected_sort }}
+                    </span>
+                {% endif %}
+
+                <a href="{% url 'catalog' %}{% if language %}?lang={{ language }}{% endif %}" class="text-rose-600 hover:underline font-bold text-[11px] ml-2">
+                    Reset All
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- PRODUCTS GRID -->
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for product in products %}
+                <div class="card-perspective w-full">
+                    <div class="product-card-3d group bg-white rounded-xl border border-gray-200 shadow-xs hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between h-full relative">
+                        
+                        <!-- Product Image Panel -->
+                        <div class="relative aspect-square overflow-hidden bg-gray-50 p-4 flex items-center justify-center">
+                            <img src="{{ product.image }}" alt="{{ product.name }}"
+                                 class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105">
+
+                            <!-- AuraChoice Badge -->
+                            <div class="absolute top-2 left-2 bg-[#131921] text-[#febd69] px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center space-x-1">
+                                <i data-lucide="check" class="w-3 h-3 text-[#ff9900]"></i>
+                                <span>AuraChoice</span>
+                            </div>
+
+                            <!-- Discount Badge -->
+                            {% if product.discount_price > 0 and product.discount_price < product.price %}
+                                <div class="absolute top-8 left-2 bg-[#b12704] text-white px-1.5 py-0.5 rounded text-[10px] font-bold shadow-xs">
+                                    -{{ product.discount_percentage }}%
+                                </div>
+                            {% endif %}
+
+                            <!-- Wishlist & Zoom Actions -->
+                            <div class="absolute top-2 right-2 flex items-center space-x-1 z-10">
+                                <button onclick="toggleWishlist({{ product.id }}, '{{ product.name|escapejs }}', {{ product.effective_price }}, '{{ product.image|escapejs }}', {{ product.stock }})"
+                                        id="wishlist-btn-{{ product.id }}"
+                                        title="Save to Wishlist"
+                                        class="p-1.5 rounded-full bg-white/90 hover:bg-white text-gray-400 hover:text-rose-600 backdrop-blur-xs border border-gray-200 transition-all shadow-xs cursor-pointer">
+                                    <i data-lucide="heart" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="absolute bottom-2 left-2 right-2 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <button onclick="openProductZoomModal({{ product.id }}, '{{ product.name|escapejs }}', '{{ product.description|escapejs }}', {{ product.effective_price }}, '{{ product.image|escapejs }}', '{{ product.category|escapejs }}', {{ product.stock }})"
+                                        class="w-full bg-[#232f3e] hover:bg-[#131921] text-white text-xs font-bold py-1.5 px-3 rounded-lg flex items-center justify-center space-x-1 shadow-md transition-all cursor-pointer">
+                                    <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#febd69]"></i>
+                                    <span>Inspect Product</span>
+                                </button>
+                            </div>
+
+                            <!-- Scarcity Badges -->
+                            {% if product.is_out_of_stock %}
+                                <div class="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center">
+                                    <span class="bg-red-600 text-white text-xs font-mono font-bold uppercase px-3 py-1.5 rounded-lg tracking-wider">
+                                        {% if language == 'bn' %}স্টক শেষ{% else %}CURRENTLY UN-AVAILABLE{% endif %}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Product Details -->
+                        <div class="p-4 flex flex-col flex-1 justify-between">
+                            <div>
+                                <div class="flex items-center space-x-1 text-[#ffa41c] text-xs mb-1">
+                                    <span>★★★★☆</span>
+                                    <span class="text-gray-500 text-[11px] font-medium ml-1">(128)</span>
+                                </div>
+
+                                <h3 class="font-sans font-bold text-sm text-gray-900 group-hover:text-[#c45500] line-clamp-2 transition-colors leading-tight">
+                                    {{ product.name }}
+                                </h3>
+                                <p class="text-gray-500 text-[11px] mt-1 line-clamp-2 leading-snug">
+                                    {{ product.description }}
+                                </p>
+
+                                <div class="mt-2 space-y-1">
+                                    <div class="flex justify-between text-[10px] font-mono">
+                                        <span class="text-gray-400">Stock:</span>
+                                        <span class="{% if product.is_low_stock %}text-[#c45500] font-bold{% elif product.is_out_of_stock %}text-red-600 font-bold{% else %}text-emerald-700 font-bold{% endif %}">
+                                            {% if product.is_out_of_stock %}Sold Out{% elif product.is_low_stock %}ONLY {{ product.stock }} LEFT IN STOCK{% else %}In Stock ({{ product.stock }}){% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                                        <div class="h-1.5 rounded-full transition-all {% if product.is_low_stock %}bg-[#c45500] animate-pulse{% elif product.is_out_of_stock %}bg-gray-300{% else %}bg-emerald-500{% endif %}" style="width: {% if product.stock > 10 %}100%{% else %}{{ product.stock }}0%{% endif %}"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 pt-3 border-t border-gray-100 space-y-2">
+                                <div class="flex items-baseline space-x-1">
+                                    <span class="text-xs font-bold text-[#b12704]">৳</span>
+                                    <span class="text-xl font-black text-[#b12704] font-sans">{{ product.effective_price }}</span>
+                                    {% if product.discount_price > 0 and product.discount_price < product.price %}
+                                        <span class="text-xs text-gray-400 line-through font-mono">৳{{ product.price }}</span>
+                                    {% endif %}
+                                    <span class="text-[10px] text-gray-500 font-mono ml-1">FREE Shipping</span>
+                                </div>
+
+                                <div class="grid grid-cols-5 gap-1.5">
+                                    <button onclick="openPriceAlertModal({{ product.id }}, '{{ product.name|escapejs }}', {{ product.effective_price }}, '{{ product.image|escapejs }}')"
+                                            title="Set Price Alert"
+                                            class="col-span-1 p-2 rounded-full text-gray-500 hover:text-amber-700 hover:bg-amber-50 border border-gray-300 transition-all cursor-pointer flex items-center justify-center">
+                                        <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                                    </button>
+
+                                    <button onclick="addToCart({{ product.id }}, '{{ product.name|escapejs }}', {{ product.effective_price }}, '{{ product.image|escapejs }}', {{ product.stock }})"
+                                            {% if product.is_out_of_stock %}disabled{% endif %}
+                                            class="col-span-4 flex items-center justify-center space-x-1.5 px-3 py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer shadow-xs border {% if product.is_out_of_stock %}bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed{% else %}bg-[#ffd814] hover:bg-[#f7ca00] text-gray-950 border-[#fcd200] active:scale-95{% endif %}">
+                                        <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                                        <span>{% if language == 'bn' %}কার্টে যোগ করুন{% else %}Add to Cart{% endif %}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-span-full py-16 text-center bg-white rounded-3xl border border-gray-100">
+                    <div class="p-4 bg-gray-50 rounded-full text-gray-400 inline-block mb-3">
+                        <i data-lucide="search-x" class="w-8 h-8"></i>
+                    </div>
+                    <p class="text-gray-700 font-bold text-sm">No products matched your search or filters.</p>
+                    <p class="text-gray-400 text-xs mt-1">Try clearing filters or search keywords to view all items.</p>
+                    <a href="{% url 'catalog' %}" class="mt-4 inline-block bg-black text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-amber-700 transition-all">Clear Filters</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

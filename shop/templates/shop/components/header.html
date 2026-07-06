@@ -1,0 +1,133 @@
+<header class="sticky top-0 z-40 bg-[#131921] text-white shadow-md">
+    <!-- Top Primary Amazon Nav Bar -->
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+        
+        <!-- Brand Logo (Amazon Style) -->
+        <a href="{% url 'catalog' %}" class="flex items-center space-x-1.5 px-2 py-1 border border-transparent hover:border-white rounded transition-all shrink-0">
+            <span class="font-sans font-black text-xl md:text-2xl tracking-tight text-white flex items-center">
+                Choto<span class="text-[#febd69]">Bazeer</span>
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#febd69] ml-1"></i>
+            </span>
+            <span class="text-[10px] text-gray-300 font-mono hidden sm:inline">.bd</span>
+        </a>
+
+        {% comment %} <!-- Amazon Style Full-Text Search Bar -->
+        <form action="{% url 'catalog' %}" method="GET" class="flex-1 max-w-2xl mx-2 hidden sm:flex items-center rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-[#ff9900]">
+            <div class="bg-[#f3f3f3] text-gray-700 px-3 py-2 text-[11px] font-bold border-r border-gray-300 flex items-center shrink-0 cursor-pointer">
+                <span>All</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 ml-1"></i>
+            </div>
+            <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="{% if language == 'bn' %}AuraMarket-এ পণ্য বা ব্র্যান্ডের নাম খুঁজুন...{% else %}Search AuraMarket products, deals, categories...{% endif %}"
+                   class="w-full bg-white text-gray-900 px-3 py-2 text-xs focus:outline-none placeholder-gray-500">
+            {% if language %}
+                <input type="hidden" name="lang" value="{{ language }}">
+            {% endif %}
+            <button type="submit" class="bg-[#febd69] hover:bg-[#f3a847] text-gray-900 px-4 py-2 font-bold transition-colors cursor-pointer flex items-center justify-center">
+                <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
+        </form> {% endcomment %}
+
+        <!-- Navigation & User Account Actions -->
+        <div class="flex items-center space-x-2 shrink-0">
+            
+            <!-- Language Switcher -->
+            <div class="flex bg-[#232f3e] p-0.5 rounded border border-gray-700">
+                <a href="?lang=en" 
+                   class="px-2 py-0.5 text-[11px] font-bold rounded transition-all {% if language == 'en' or not language %}bg-[#febd69] text-gray-950{% else %}text-gray-300 hover:text-white{% endif %}">
+                    EN
+                </a>
+                <a href="?lang=bn" 
+                   class="px-2 py-0.5 text-[11px] font-bold rounded transition-all {% if language == 'bn' %}bg-[#febd69] text-gray-950{% else %}text-gray-300 hover:text-white{% endif %}">
+                    বাং
+                </a>
+            </div>
+
+            <!-- Customer Profile / Sign In Dropdown Button -->
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}{% if language %}?lang={{ language }}{% endif %}"
+                   class="px-2 py-1 border border-transparent hover:border-white rounded leading-tight transition-all flex flex-col justify-center">
+                    <span class="text-[10px] text-gray-300">Hello, {{ user.first_name|default:user.username }}</span>
+                    <span class="font-bold text-xs text-[#febd69] flex items-center space-x-1">
+                        <i data-lucide="user" class="w-3 h-3"></i>
+                        <span>Dashboard</span>
+                    </span>
+                </a>
+
+                <a href="{% url 'logout' %}"
+                   class="px-2 py-1 border border-transparent hover:border-rose-400 rounded transition-all text-rose-300 hover:text-rose-100 flex items-center space-x-1 text-xs" title="Sign Out">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Sign Out</span>
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}{% if language %}?lang={{ language }}{% endif %}"
+                   class="px-2.5 py-1 border border-transparent hover:border-white rounded leading-tight transition-all flex flex-col justify-center">
+                    <span class="text-[10px] text-gray-300">Hello, sign in</span>
+                    <span class="font-bold text-xs text-white flex items-center space-x-1">
+                        <span>Account & Orders</span>
+                        <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                    </span>
+                </a>
+            {% endif %}
+
+            <!-- Wishlist Trigger Button -->
+            <button onclick="openWishlistDrawer()" class="relative p-1.5 border border-transparent hover:border-white rounded transition-all text-white cursor-pointer group" title="Wishlist">
+                <i data-lucide="heart" class="w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                <span id="wishlist-count-badge" class="absolute -top-1 -right-1 bg-[#ff9900] text-gray-950 text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-[16px] text-center hidden">
+                    0
+                </span>
+            </button>
+
+            <!-- Cart Trigger Button (Amazon Cart Icon) -->
+            <button onclick="openCartDrawer()" class="relative px-2.5 py-1 border border-transparent hover:border-white rounded transition-all text-white cursor-pointer flex items-center space-x-1" title="Cart">
+                <div class="relative">
+                    <i data-lucide="shopping-cart" class="w-6 h-6 text-white"></i>
+                    <span id="cart-count-badge" class="absolute -top-1.5 left-2 bg-[#ff9900] text-gray-950 text-[11px] font-black px-1.5 py-0.2 rounded-full min-w-[16px] text-center hidden">
+                        0
+                    </span>
+                </div>
+                <span class="font-bold text-xs text-[#febd69] hidden md:inline mt-2">Cart</span>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Mobile Search Row -->
+    <div class="px-4 pb-2 sm:hidden">
+        <form action="{% url 'catalog' %}" method="GET" class="flex items-center rounded-md overflow-hidden">
+            <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search AuraMarket..."
+                   class="w-full bg-white text-gray-900 px-3 py-1.5 text-xs focus:outline-none">
+            <button type="submit" class="bg-[#febd69] text-gray-900 px-3 py-1.5 font-bold">
+                <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Secondary Amazon Sub-Header Bar (#232f3e) -->
+    <div class="bg-[#232f3e] text-gray-200 px-4 py-1.5 text-xs font-medium border-t border-gray-700/50 flex items-center justify-between overflow-x-auto">
+        <div class="flex items-center space-x-4 shrink-0">
+            <a href="{% url 'catalog' %}" class="flex items-center space-x-1 hover:text-white font-bold">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+                <span>All Departments</span>
+            </a>
+            <a href="{% url 'catalog' %}?category=low_stock{% if language %}&lang={{ language }}{% endif %}" class="hover:text-amber-300 font-extrabold text-[#febd69] flex items-center space-x-1">
+                <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+                <span>Today's Deals</span>
+            </a>
+            <a href="{% url 'track' %}{% if language %}?lang={{ language }}{% endif %}" class="hover:text-white flex items-center space-x-1">
+                <i data-lucide="package" class="w-3.5 h-3.5"></i>
+                <span>Track Order</span>
+            </a>
+            <a href="#" onclick="toggleSupportChat(); return false;" class="hover:text-white">Customer Service</a>
+        </div>
+
+        {% if user.is_authenticated %}
+            <div class="shrink-0 text-[11px] text-[#febd69] font-bold font-mono">
+                Active Member: {{ user.username }}
+            </div>
+        {% else %}
+            <div class="shrink-0 text-[11px] text-gray-400">
+                <a href="{% url 'login' %}" class="text-[#febd69] hover:underline font-bold">Sign In</a> for personal deals
+            </div>
+        {% endif %}
+    </div>
+</header>

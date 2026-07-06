@@ -1,0 +1,114 @@
+<!-- Floating Support Chat Widget (Slate & Minimal Gold Theme) -->
+<div id="support-chat-widget" class="fixed bottom-6 right-6 z-40 font-sans">
+    
+    <!-- Floating Chat Trigger Button -->
+    <button id="support-chat-toggle-btn" onclick="toggleSupportChatWindow()" class="relative bg-slate-900 hover:bg-black text-amber-400 p-3.5 rounded-full shadow-2xl border border-amber-500/40 ring-4 ring-amber-500/10 transition-all hover:scale-105 active:scale-95 flex items-center space-x-2 cursor-pointer group">
+        <div class="relative">
+            <i data-lucide="message-square" class="w-6 h-6 text-amber-400"></i>
+            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full ring-2 ring-slate-900 animate-pulse"></span>
+        </div>
+        <span class="hidden md:inline font-bold text-xs pr-1 text-slate-100 group-hover:text-amber-300">
+            Need Help?
+        </span>
+    </button>
+
+    <!-- Floating Chat Window Drawer -->
+    <div id="support-chat-window" class="hidden absolute bottom-16 right-0 w-80 sm:w-96 bg-slate-900 text-white rounded-3xl border border-slate-800 shadow-2xl overflow-hidden ring-1 ring-amber-500/30 transform transition-all duration-300">
+        
+        <!-- Chat Window Header -->
+        <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 p-4 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="relative p-2 bg-amber-500/20 text-amber-400 rounded-xl border border-amber-500/30">
+                    <i data-lucide="headphones" class="w-5 h-5"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-emerald-500 rounded-full"></span>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-xs text-slate-100 tracking-tight flex items-center space-x-1.5">
+                        <span>AuraMarket Customer Support</span>
+                    </h3>
+                    <span class="text-[10px] text-emerald-400 font-mono flex items-center space-x-1">
+                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span>
+                        <span>Support Team Online</span>
+                    </span>
+                </div>
+            </div>
+            <button onclick="toggleSupportChatWindow()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-all cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Chat Window Body -->
+        <div class="p-5 space-y-4 max-h-[420px] overflow-y-auto">
+            
+            <!-- Agent Welcome Bubble -->
+            <div class="flex items-start space-x-2.5">
+                <div class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0 text-xs font-bold font-mono">
+                    AM
+                </div>
+                <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3 text-xs text-slate-200 leading-relaxed space-y-1">
+                    <p class="font-semibold text-amber-300">Welcome to AuraMarket Support 👋</p>
+                    <p class="text-[11px] text-slate-300">How can we assist you today? Leave us a quick message and our support team will respond directly to your phone or email.</p>
+                </div>
+            </div>
+
+            <!-- Quick Preset Queries -->
+            <div class="space-y-1.5">
+                <span class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Quick Presets:</span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="presetChatMsg('How can I track my active order shipment?')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-xl transition-all cursor-pointer">
+                        📦 Order Tracking Info
+                    </button>
+                    <button type="button" onclick="presetChatMsg('What are the available payment options (bKash/Nagad/COD)?')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-xl transition-all cursor-pointer">
+                        💳 Payment Support
+                    </button>
+                    <button type="button" onclick="presetChatMsg('Do you offer home delivery outside Dhaka?')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-slate-700 px-2.5 py-1 rounded-xl transition-all cursor-pointer">
+                        🚚 Delivery Charges
+                    </button>
+                </div>
+            </div>
+
+            <!-- Support Form -->
+            <form id="support-chat-form" onsubmit="handleSupportQuerySubmit(event)" class="space-y-3 pt-1">
+                <div>
+                    <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">Your Name</label>
+                    <input type="text" id="support-chat-name" required placeholder="e.g. Mahfuzur Rahman" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-all">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">Phone or Email Address</label>
+                    <input type="text" id="support-chat-contact" required placeholder="01712xxxxxx or name@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-all">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block mb-1">Your Query / Issue</label>
+                    <textarea id="support-chat-message" required rows="2.5" placeholder="Describe your query or order question..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-all"></textarea>
+                </div>
+
+                <button type="submit" id="support-chat-submit-btn" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center space-x-2 text-xs shadow-lg">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span>Send Query to Support</span>
+                </button>
+            </form>
+
+            <!-- Success Confirmation Screen (hidden by default) -->
+            <div id="support-chat-success-msg" class="hidden p-4 bg-emerald-950/60 border border-emerald-500/40 rounded-2xl text-center space-y-2">
+                <div class="w-10 h-10 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto">
+                    <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                </div>
+                <h4 class="font-extrabold text-xs text-emerald-300">Message Received!</h4>
+                <p class="text-[11px] text-slate-300 leading-snug">
+                    Thank you for contacting AuraMarket Support. Our customer care team has logged your query and will reach out shortly.
+                </p>
+                <button onclick="resetSupportChatForm()" class="mt-2 text-[10px] font-mono font-bold text-amber-400 underline cursor-pointer">
+                    Send another message
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Chat Footer Note -->
+        <div class="bg-slate-950 px-4 py-2 border-t border-slate-800 text-[10px] text-slate-500 font-mono text-center">
+            🔒 24/7 Priority Support Ticket Dispatch
+        </div>
+    </div>
+</div>

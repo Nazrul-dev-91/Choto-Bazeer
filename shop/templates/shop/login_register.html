@@ -1,0 +1,176 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Choto Bazeer | Customer Account Login & Registration{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-12 px-6 font-sans">
+    <div class="bg-slate-900 text-white rounded-3xl p-8 border border-slate-800 shadow-2xl space-y-6 ring-1 ring-amber-500/20">
+        
+        <!-- Header Banner -->
+        <div class="text-center space-y-2">
+            <div class="inline-flex items-center space-x-2 bg-amber-500/20 border border-amber-500/30 px-3.5 py-1 rounded-full text-amber-400 font-mono text-[10px] font-extrabold uppercase tracking-widest">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                <span>Customer Member Portal</span>
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-100">
+                Join or Sign In to AuraMarket
+            </h1>
+            <p class="text-xs text-slate-400 max-w-xs mx-auto">
+                Register as an active customer to track purchases, write verified reviews, and view account history.
+            </p>
+        </div>
+
+        <!-- Auth Tabs Switcher -->
+        <div class="flex bg-slate-950 p-1 rounded-2xl border border-slate-800 text-xs font-bold font-mono">
+            <button id="tab-btn-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-center text-amber-400 bg-slate-800 border border-slate-700 transition-all cursor-pointer">
+                Sign In
+            </button>
+            <button id="tab-btn-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 rounded-xl text-center text-slate-400 hover:text-slate-200 transition-all cursor-pointer">
+                Register (New CX)
+            </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="cx-login-form" onsubmit="handleCxLogin(event)" class="space-y-4">
+            <div class="space-y-1">
+                <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Username or Email</label>
+                <input type="text" id="login-username" required placeholder="e.g. customer123 or user@domain.com" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500 transition-all">
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Password</label>
+                <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500 transition-all">
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold py-3 rounded-2xl transition-all cursor-pointer text-xs flex items-center justify-center space-x-2 shadow-lg">
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                <span>Sign In to Your Account</span>
+            </button>
+        </form>
+
+        <!-- Registration Form (Hidden by default or toggled) -->
+        <form id="cx-register-form" onsubmit="handleCxRegister(event)" class="hidden space-y-4">
+            <div class="space-y-1">
+                <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Full Name</label>
+                <input type="text" id="reg-fullname" required placeholder="e.g. Tanvir Ahmed" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500 transition-all">
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Desired Username</label>
+                <input type="text" id="reg-username" required placeholder="e.g. tanvir_ahmed" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500 transition-all">
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Email Address</label>
+                <input type="email" id="reg-email" required placeholder="name@domain.com" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500 transition-all">
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">Account Password</label>
+                <input type="password" id="reg-password" required minlength="6" placeholder="At least 6 characters" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-amber-500 transition-all">
+            </div>
+
+            <button type="submit" id="reg-submit-btn" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold py-3 rounded-2xl transition-all cursor-pointer text-xs flex items-center justify-center space-x-2 shadow-lg">
+                <i data-lucide="user-check" class="w-4 h-4"></i>
+                <span>Complete CX Registration</span>
+            </button>
+        </form>
+
+        <div class="text-center text-[10px] text-slate-500 font-mono border-t border-slate-800/80 pt-4">
+            Registered customer profiles are listed in the staff administration portal.
+        </div>
+
+    </div>
+</div>
+
+<script>
+function switchAuthTab(mode) {
+    const loginForm = document.getElementById('cx-login-form');
+    const regForm = document.getElementById('cx-register-form');
+    const loginBtn = document.getElementById('tab-btn-login');
+    const regBtn = document.getElementById('tab-btn-register');
+
+    if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        loginBtn.className = "flex-1 py-2.5 rounded-xl text-center text-amber-400 bg-slate-800 border border-slate-700 transition-all cursor-pointer";
+        regBtn.className = "flex-1 py-2.5 rounded-xl text-center text-slate-400 hover:text-slate-200 transition-all cursor-pointer";
+    } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        regBtn.className = "flex-1 py-2.5 rounded-xl text-center text-amber-400 bg-slate-800 border border-slate-700 transition-all cursor-pointer";
+        loginBtn.className = "flex-1 py-2.5 rounded-xl text-center text-slate-400 hover:text-slate-200 transition-all cursor-pointer";
+    }
+}
+
+async function handleCxLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    const btn = document.getElementById('login-submit-btn');
+
+    if (!username || !password) return;
+    btn.disabled = true;
+    btn.innerText = 'Authenticating...';
+
+    try {
+        const res = await fetch('/api/customer/login/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: username, password: password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+            showToast(data.message || 'Login successful!', 'success');
+            setTimeout(() => {
+                window.location.href = data.redirectUrl || '/dashboard/';
+            }, 500);
+        } else {
+            showToast(data.error || 'Login failed', 'error');
+        }
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'Sign In to Your Account';
+    }
+}
+
+async function handleCxRegister(e) {
+    e.preventDefault();
+    const fullName = document.getElementById('reg-fullname').value.trim();
+    const username = document.getElementById('reg-username').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value.trim();
+    const btn = document.getElementById('reg-submit-btn');
+
+    if (!username || !email || !password) return;
+    btn.disabled = true;
+    btn.innerText = 'Registering Member...';
+
+    try {
+        const res = await fetch('/api/customer/register/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName: fullName, username: username, email: email, password: password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+            showToast(data.message || 'Registration successful!', 'success');
+            setTimeout(() => {
+                window.location.href = data.redirectUrl || '/dashboard/';
+            }, 600);
+        } else {
+            showToast(data.error || 'Registration failed', 'error');
+        }
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'Complete CX Registration';
+    }
+}
+</script>
+{% endblock %}

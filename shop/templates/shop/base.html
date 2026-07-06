@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Choto Bazeer | Premium B2C E-Commerce{% endblock %}</title>
+    
+    <!-- Tailwind CSS via CDN for direct cPanel deployment without Node build -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Custom 3D & Design CSS -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+</head>
+<body class="bg-[#eaeded] min-h-screen flex flex-col font-sans antialiased text-gray-900">
+
+    <!-- Header Navigation -->
+    {% include 'shop/components/header.html' %}
+
+    <!-- Main Dynamic Content -->
+    <main class="flex-1">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Slide-over Checkout Cart Drawer -->
+    {% include 'shop/components/cart_drawer.html' %}
+
+    <!-- Slide-over Wishlist Drawer -->
+    {% include 'shop/components/wishlist_drawer.html' %}
+
+    <!-- Product Zoom & Price Alert Modals -->
+    {% include 'shop/components/product_zoom_modal.html' %}
+
+    <!-- Floating Support Chat Widget -->
+    {% include 'shop/components/support_chat_widget.html' %}
+
+    <!-- Amazon Style Multi-Tier Footer -->
+    <footer class="mt-16 font-sans text-xs">
+        <!-- Back to top bar -->
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="w-full bg-[#37475a] hover:bg-[#485769] text-white text-center py-3.5 font-bold text-xs transition-colors cursor-pointer block">
+            {% if language == 'bn' %}উপরে ফিরে যান{% else %}Back to top{% endif %}
+        </button>
+
+        <!-- Main footer columns -->
+        <div class="bg-[#232f3e] text-gray-300 py-10 px-6 border-b border-gray-700/50">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="space-y-3">
+                    <h3 class="text-white font-bold text-sm tracking-wider uppercase">Get to Know Us</h3>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="{% url 'catalog' %}" class="hover:underline">About Choto Bazeer</a></li>
+                        <li><a href="{% url 'catalog' %}" class="hover:underline">Careers & Press</a></li>
+                        <li><a href="{% url 'catalog' %}" class="hover:underline">Choto Bazeer Cares</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-3">
+                    <h3 class="text-white font-bold text-sm tracking-wider uppercase">Buyer Protection</h3>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="{% url 'catalog' %}" class="hover:underline text-[#febd69] font-bold">100% Authentic Guarantee</a></li>
+                        <li><a href="{% url 'track' %}" class="hover:underline">Fast Nationwide Delivery</a></li>
+                        <li><a href="{% url 'catalog' %}" class="hover:underline">bKash & Nagad Protection</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-3">
+                    <h3 class="text-white font-bold text-sm tracking-wider uppercase">Customer Care & Support</h3>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="{% url 'track' %}" class="hover:underline text-amber-400 font-bold">Track Your Order</a></li>
+                        <li><a href="{% url 'login' %}" class="hover:underline">Customer Account Portal</a></li>
+                        <li><a href="#" onclick="toggleSupportChat(); return false;" class="hover:underline">Live Customer Help Desk</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-3">
+                    <h3 class="text-white font-bold text-sm tracking-wider uppercase">Choto Bazeer Direct</h3>
+                    <div class="flex items-center space-x-2 text-white font-black text-xl">
+                        <span class="text-[#febd69]">Choto</span><span>Bazeer</span>
+                        <i data-lucide="sparkles" class="w-4 h-4 text-[#febd69]"></i>
+                    </div>
+                    <p class="text-gray-400 text-[11px] leading-relaxed">
+                        Fast delivery across Bangladesh with bKash, Nagad & Cash on Delivery payment protection.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lower copyright bar -->
+        <div class="bg-[#131921] text-gray-400 py-6 px-6 text-center text-[11px] space-y-2">
+            <div class="flex justify-center space-x-6 text-gray-300 font-medium">
+                <a href="{% url 'catalog' %}" class="hover:underline">Conditions of Use</a>
+                <a href="{% url 'catalog' %}" class="hover:underline">Privacy Notice</a>
+                <a href="{% url 'catalog' %}" class="hover:underline">Interest-Based Ads</a>
+                <a href="/admin/" class="hover:underline text-amber-400">Admin Staff Login</a>
+            </div>
+            <p>© 2026, AuraMarket.com, Inc. or its affiliates. Amazon-inspired Experience.</p>
+        </div>
+    </footer>
+
+    <!-- Floating Toast Notifications Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Client JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

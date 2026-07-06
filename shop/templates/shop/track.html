@@ -1,0 +1,200 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Choto Bazeer | Live Order Tracking{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-12 space-y-8 font-sans">
+    
+    <!-- Header Title -->
+    <div class="text-center space-y-3">
+        <div class="inline-flex items-center space-x-2 bg-amber-500/10 border border-amber-500/20 px-3.5 py-1.5 rounded-full text-amber-700 font-mono text-[11px] font-extrabold uppercase tracking-widest">
+            <i data-lucide="truck" class="w-4 h-4 text-amber-600"></i>
+            <span>Real-time Order Status & Fulfillment</span>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-950 tracking-tight">
+            {% if language == 'bn' %}লাইভ অর্ডার ট্র্যাকিং{% else %}Track Your Package Live{% endif %}
+        </h1>
+        <p class="text-gray-500 text-xs md:text-sm max-w-md mx-auto">
+            Enter your unique Tracking ID (e.g. <span class="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-800">ORD-1710000000-ABC12</span>) provided after checkout.
+        </p>
+    </div>
+
+    <!-- Search Form Input -->
+    <div class="bg-white p-4 md:p-6 rounded-3xl border border-gray-100 shadow-xl max-w-xl mx-auto">
+        <form method="GET" action="{% url 'track_order' %}" class="flex flex-col sm:flex-row gap-3">
+            {% if language %}<input type="hidden" name="lang" value="{{ language }}">{% endif %}
+            <div class="relative flex-1">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                    <i data-lucide="package-search" class="w-4 h-4"></i>
+                </div>
+                <input type="text"
+                       name="tracking_number"
+                       value="{{ tracking_number|default:'' }}"
+                       required
+                       placeholder="Enter Tracking ID (e.g., ORD-...)"
+                       class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-mono text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black">
+            </div>
+            <button type="submit" class="bg-black hover:bg-amber-700 text-white font-bold px-6 py-3 rounded-2xl text-xs transition-all shadow-xs flex items-center justify-center space-x-2 cursor-pointer shrink-0">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>Track Order</span>
+            </button>
+        </form>
+    </div>
+
+    {% if error %}
+        <!-- Error State -->
+        <div class="bg-red-50 border border-red-200 text-red-800 p-6 rounded-3xl text-center space-y-2 max-w-lg mx-auto">
+            <div class="p-3 bg-red-100 rounded-full inline-block text-red-600 mb-1">
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-sm">Order Not Found</h3>
+            <p class="text-xs text-red-600">{{ error }}</p>
+        </div>
+    {% elif order %}
+        <!-- ORDER DETAILS & TIMELINE CARD -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden space-y-8 p-6 md:p-8">
+            
+            <!-- Order Header Bar -->
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gray-100 pb-6 gap-4">
+                <div>
+                    <span class="text-[10px] font-mono text-gray-400 uppercase tracking-widest block">ORDER TRACKING ID</span>
+                    <div class="flex items-center space-x-2 mt-1">
+                        <span class="text-xl font-mono font-extrabold text-gray-950" id="order-tracking-id-text">{{ order.tracking_number }}</span>
+                        <button onclick="navigator.clipboard.writeText('{{ order.tracking_number }}'); alert('Tracking ID copied to clipboard!')" class="p-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-600 text-xs transition-colors cursor-pointer" title="Copy Tracking ID">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <span class="text-xs font-mono text-gray-500">{{ order.created_at|date:"M d, Y - h:i A" }}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider
+                        {% if order.status == 'delivered' %}bg-emerald-100 text-emerald-800
+                        {% elif order.status == 'shipped' %}bg-blue-100 text-blue-800
+                        {% elif order.status == 'processing' %}bg-amber-100 text-amber-800
+                        {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- STEP-BY-STEP FULFILLMENT TIMELINE -->
+            {% if order.status != 'cancelled' %}
+                <div class="space-y-4">
+                    <h3 class="text-xs font-mono font-bold uppercase text-gray-400 tracking-wider">Fulfillment Timeline</h3>
+                    
+                    <div class="grid grid-cols-4 gap-2 text-center relative">
+                        <!-- Connecting Bar -->
+                        <div class="absolute top-4 left-1/8 right-1/8 h-1 bg-gray-200 -z-0">
+                            <div class="h-1 bg-amber-500 transition-all duration-500"
+                                 style="width: {% if order.status == 'delivered' %}100%{% elif order.status == 'shipped' %}66%{% elif order.status == 'processing' %}33%{% else %}0%{% endif %}"></div>
+                        </div>
+
+                        <!-- Step 1: Pending -->
+                        <div class="flex flex-col items-center space-y-2 z-10">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xs
+                                {% if order.status in 'pending,processing,shipped,delivered' %}bg-amber-500 text-white ring-4 ring-amber-100{% else %}bg-gray-200 text-gray-500{% endif %}">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[11px] font-bold text-gray-900">Received</span>
+                            <span class="text-[9px] font-mono text-gray-400">Order Confirmed</span>
+                        </div>
+
+                        <!-- Step 2: Processing -->
+                        <div class="flex flex-col items-center space-y-2 z-10">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xs
+                                {% if order.status in 'processing,shipped,delivered' %}bg-amber-500 text-white ring-4 ring-amber-100{% else %}bg-gray-200 text-gray-500{% endif %}">
+                                <i data-lucide="package" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[11px] font-bold text-gray-900">Processing</span>
+                            <span class="text-[9px] font-mono text-gray-400">Packing Items</span>
+                        </div>
+
+                        <!-- Step 3: Shipped -->
+                        <div class="flex flex-col items-center space-y-2 z-10">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xs
+                                {% if order.status in 'shipped,delivered' %}bg-amber-500 text-white ring-4 ring-amber-100{% else %}bg-gray-200 text-gray-500{% endif %}">
+                                <i data-lucide="truck" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[11px] font-bold text-gray-900">On The Way</span>
+                            <span class="text-[9px] font-mono text-gray-400">Dispatched</span>
+                        </div>
+
+                        <!-- Step 4: Delivered -->
+                        <div class="flex flex-col items-center space-y-2 z-10">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xs
+                                {% if order.status == 'delivered' %}bg-emerald-600 text-white ring-4 ring-emerald-100{% else %}bg-gray-200 text-gray-500{% endif %}">
+                                <i data-lucide="home" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-[11px] font-bold text-gray-900">Delivered</span>
+                            <span class="text-[9px] font-mono text-gray-400">Completed</span>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-center text-red-700 font-bold text-xs">
+                    This order was cancelled. Please contact support if you need assistance.
+                </div>
+            {% endif %}
+
+            <!-- Customer & Delivery Info -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/70 p-5 rounded-2xl border border-gray-100">
+                <div class="space-y-2 text-xs">
+                    <span class="text-[10px] font-mono text-gray-400 uppercase tracking-widest block font-bold">GUEST CUSTOMER DETAILS</span>
+                    <p class="font-bold text-gray-900 text-sm">{{ order.guest_name }}</p>
+                    <p class="text-gray-600 font-mono">Email: {{ order.guest_email }}</p>
+                    <p class="text-gray-600 font-mono">Phone: {{ order.phone_number }}</p>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <span class="text-[10px] font-mono text-gray-400 uppercase tracking-widest block font-bold">DELIVERY ADDRESS & PAYMENT</span>
+                    <p class="text-gray-800 font-medium leading-relaxed">{{ order.shipping_address }}</p>
+                    <div class="flex items-center space-x-2 pt-1 font-mono">
+                        <span class="bg-gray-200 text-gray-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Method: {{ order.payment_method|upper }}</span>
+                        <span class="{% if order.payment_status == 'paid' %}text-emerald-700 bg-emerald-50 border border-emerald-200{% else %}text-amber-800 bg-amber-50 border border-amber-200{% endif %} text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                            {{ order.payment_status|upper }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ordered Items List -->
+            <div class="space-y-3">
+                <h3 class="text-xs font-mono font-bold uppercase text-gray-400 tracking-wider">Order Items Summary</h3>
+                <div class="divide-y divide-gray-100 border border-gray-100 rounded-2xl overflow-hidden bg-white">
+                    {% for item in order.items.all %}
+                        <div class="p-4 flex items-center justify-between gap-4">
+                            <div class="flex items-center space-x-3">
+                                <img src="{{ item.product.image }}" alt="{{ item.product.name }}" class="w-12 h-12 object-cover rounded-xl border border-gray-100">
+                                <div>
+                                    <h4 class="font-bold text-xs text-gray-900">{{ item.product.name }}</h4>
+                                    <span class="text-[11px] text-gray-500 font-mono">Qty: {{ item.quantity }} × ৳{{ item.price_at_purchase }}</span>
+                                </div>
+                            </div>
+                            <span class="font-mono font-bold text-xs text-gray-950">৳{{ item.item_total }}</span>
+                        </div>
+                    {% endfor %}
+                    <div class="p-4 bg-gray-50 flex justify-between items-center font-bold text-sm text-gray-950 border-t border-gray-100">
+                        <span>Total Payable Amount</span>
+                        <span class="text-amber-700 font-mono text-base">৳{{ order.total_amount }}</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="bg-white rounded-3xl border border-gray-100 p-12 text-center space-y-4 shadow-xs">
+            <div class="p-4 bg-amber-50 text-amber-600 rounded-full inline-block">
+                <i data-lucide="map-pin" class="w-8 h-8"></i>
+            </div>
+            <h3 class="font-bold text-gray-900 text-base">Ready to track your package?</h3>
+            <p class="text-gray-500 text-xs max-w-sm mx-auto">
+                Paste your Tracking ID into the search box above to view step-by-step progress, delivery address, and payment status.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

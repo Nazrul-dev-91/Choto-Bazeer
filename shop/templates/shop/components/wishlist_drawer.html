@@ -1,0 +1,47 @@
+<!-- Slide-over Wishlist Drawer -->
+<div id="wishlist-drawer" class="fixed inset-0 z-50 overflow-hidden font-sans hidden">
+    <div onclick="closeWishlistDrawer()" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+    <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+        <div class="w-screen max-w-lg bg-white shadow-2xl flex flex-col justify-between">
+            
+            <!-- Drawer Header -->
+            <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="p-2 bg-rose-50 text-rose-600 rounded-xl">
+                        <i data-lucide="heart" class="w-5 h-5 fill-rose-500"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900">
+                            {% if language == 'bn' %}আপনার পছন্দের তালিকা (Wishlist){% else %}Saved Wishlist{% endif %}
+                        </h2>
+                        <span class="text-[11px] font-mono text-gray-400 block">
+                            {% if language == 'bn' %}পরবর্তীতে কেনার জন্য সংরক্ষিত পণ্য{% else %}Items saved for later{% endif %}
+                        </span>
+                    </div>
+                </div>
+                <button onclick="closeWishlistDrawer()" class="p-1 rounded-full text-gray-400 hover:text-gray-900 hover:bg-gray-50 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Items Container -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                <div id="wishlist-items-container">
+                    <!-- Wishlist items dynamically injected by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Drawer Footer -->
+            <div class="px-6 py-5 border-t border-gray-100 bg-gray-50/50 space-y-3">
+                <button onclick="addAllWishlistToCart()" id="wishlist-add-all-btn" class="w-full bg-black text-white hover:bg-amber-700 font-bold py-3 px-4 rounded-xl transition-all shadow-xs flex items-center justify-center space-x-2 cursor-pointer">
+                    <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-300"></i>
+                    <span>{% if language == 'bn' %}সব পণ্য কার্টে যোগ করুন{% else %}Move All Items to Cart{% endif %}</span>
+                </button>
+                <button onclick="clearWishlist()" class="w-full text-xs text-gray-500 hover:text-red-600 font-medium py-1.5 transition-colors">
+                    {% if language == 'bn' %}তালিকা সম্পূর্ণ মুছুন{% else %}Clear Entire Wishlist{% endif %}
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
